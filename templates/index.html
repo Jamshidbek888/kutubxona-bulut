@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Kutubxona Boshqaruv Tizimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h2 class="mb-4 text-primary">📚 Kutubxona Boshqaruv Tizimi (Monolit)</h2>
+
+    <!-- Qidiruv -->
+    <form class="d-flex mb-4" method="GET">
+        <input class="form-control me-2" type="search" name="q" value="{{ q }}" placeholder="Kitob nomi yoki muallif bo'yicha qidirish...">
+        <button class="btn btn-outline-primary" type="submit">Qidirish</button>
+    </form>
+
+    <div class="row g-4">
+        <!-- Kitob qo'shish -->
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>Yangi kitob qo'shish</h5>
+                <form action="/add_book" method="POST">
+                    <input type="text" name="title" class="form-control mb-2" placeholder="Kitob nomi" required>
+                    <input type="text" name="author" class="form-control mb-2" placeholder="Muallif" required>
+                    <button class="btn btn-success w-100">Qo'shish</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- O'quvchi qo'shish -->
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>Yangi o'quvchi qo'shish</h5>
+                <form action="/add_reader" method="POST">
+                    <input type="text" name="full_name" class="form-control mb-2" placeholder="F.I.Sh" required>
+                    <input type="text" name="phone" class="form-control mb-2" placeholder="Telefon (+998...)" required>
+                    <button class="btn btn-info text-white w-100">Ro'yxatga olish</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Kitob berish -->
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>O'quvchiga kitob berish</h5>
+                <form action="/issue_book" method="POST">
+                    <select name="book_id" class="form-select mb-2" required>
+                        <option value="">Kitobni tanlang...</option>
+                        {% for b in books if b.available %}
+                        <option value="{{ b.id }}">{{ b.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="reader_id" class="form-select mb-2" required>
+                        <option value="">O'quvchini tanlang...</option>
+                        {% for r in readers %}
+                        <option value="{{ r.id }}">{{ r.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="days" class="form-control mb-2" value="7" min="1" placeholder="Necha kunga?">
+                    <button class="btn btn-warning w-100">Berish</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kitoblar ro'yxati -->
+    <h4 class="mt-5">Kitoblar katalogi</h4>
+    <table class="table table-bordered bg-white shadow-sm">
+        <thead class="table-dark">
+            <tr><th>ID</th><th>Nomi</th><th>Muallif</th><th>Holati</th><th>Amal</th></tr>
+        </thead>
+        <tbody>
+            {% for b in books %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.title }}</td>
+                <td>{{ b.author }}</td>
+                <td>{% if b.available %}<span class="badge bg-success">Mavjud</span>{% else %}<span class="badge bg-danger">Berilgan</span>{% endif %}</td>
+                <td>
+                    {% if b.available %}
+                    <a href="/delete_book/{{ b.id }}" class="btn btn-sm btn-danger">O'chirish</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Berilgan kitoblar -->
+    <h4 class="mt-4">Berilgan kitoblar (Ijara)</h4>
+    <table class="table table-bordered bg-white shadow-sm">
+        <thead class="table-secondary">
+            <tr><th>Kitob</th><th>O'quvchi</th><th>Qaytarish muddati</th><th>Holati</th><th>Amal</th></tr>
+        </thead>
+        <tbody>
+            {% for l in loans %}
+            <tr>
+                <td>{{ l.book.title }}</td>
+                <td>{{ l.reader.full_name }}</td>
+                <td>{{ l.due_date.strftime('%Y-%m-%d') }}</td>
+                <td>{% if l.returned %}<span class="badge bg-secondary">Qaytarilgan</span>{% else %}<span class="badge bg-primary">O'quvchida</span>{% endif %}</td>
+                <td>
+                    {% if not l.returned %}
+                    <a href="/return_book/{{ l.id }}" class="btn btn-sm btn-success">Qaytarib olish</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
